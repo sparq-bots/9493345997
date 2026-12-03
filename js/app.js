@@ -86,7 +86,17 @@ const bestBooks = l => Math.max(...l.translations.map(t => t.books));
 
 function wireUi() {
   const btn = $('langBtn'), panel = $('langPanel'), input = $('langSearch');
-  const open = v => { panel.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v) { input.value = ''; renderLangList(''); input.focus(); } };
+  const open = v => {
+    panel.hidden = !v; btn.setAttribute('aria-expanded', String(v));
+    if (!v) return;
+    input.value = ''; renderLangList(''); input.focus({ preventScroll: true });
+    // Open at the language being read, so it's in view (and marked) straight away.
+    const cur = $('langList').querySelector('li.current');
+    if (cur) {
+      const box = [$('langList'), panel].find(el => el.scrollHeight > el.clientHeight + 1);
+      if (box) box.scrollTop += cur.getBoundingClientRect().top - box.getBoundingClientRect().top - (box.clientHeight - cur.offsetHeight) / 2;
+    }
+  };
   btn.onclick = () => open(panel.hidden);
   input.oninput = () => renderLangList(input.value);
   input.onkeydown = e => {
@@ -190,7 +200,8 @@ function renderLangList(q) {
     };
     list = S.langs.map(l => [score(l), l]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
   }
-  const html = list.slice(0, 300).map((l, i) => {
+  // Without a search the whole list is shown, so the current language is always in it.
+  const html = (f ? list.slice(0, 300) : list).map((l, i) => {
     const audio = l.audioOnly && !l.arc ? '<span class="badge">♪</span>' : '';
     const cur = l === S.lang;
     return `<li role="option" data-code="${esc(l.code)}"${cur ? ' class="current" aria-current="true"' : ''} aria-selected="${i === 0 && !!f}"><span lang="${esc(l.bcp)}">${esc(l.name)}${audio}</span>${l.name !== l.english ? `<i class="lead" aria-hidden="true"></i><small>${esc(l.english)}</small>` : ''}</li>`;
