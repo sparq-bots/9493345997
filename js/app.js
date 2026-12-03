@@ -506,6 +506,7 @@ function hideLicence() {
 // back to a link to the chapter on Bible.is (Faith Comes By Hearing's player).
 
 const DBS = 'https://audio.dbs.org';
+const DBS_CDN = 'https://dbs.org/cdn/audio';
 const hasCh = (c, ch) => typeof c === 'number' ? ch >= 1 && ch <= c : c.includes(ch);
 const chList = c => typeof c === 'number' ? Array.from({ length: c }, (_, i) => i + 1) : c;
 
@@ -603,7 +604,9 @@ function dbsAudio(book = S.book, ch = S.ch) {
     const b = rec.b[book];
     if (b && hasCh(b[2], ch)) {
       const file = `${b[0]}_${String(ch).padStart(b[1], '0')}.mp3`;
-      return { rec, url: `${DBS}/${encodeURIComponent(rec.id)}/${encodeURIComponent(file)}` };
+      // DBS's full catalog lives on its CDN in book folders (…/NT_TOCTBL/40_Matthew/40_Matthew_001.mp3).
+      const base = rec.cdn ? DBS_CDN : DBS;
+      return { rec, url: `${base}/${encodeURIComponent(rec.id)}/${file.split('/').map(encodeURIComponent).join('/')}` };
     }
   }
   return null;
