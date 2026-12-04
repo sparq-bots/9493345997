@@ -556,9 +556,27 @@ async function liveDbsRecordings(iso) {
   return recs.sort((x, y) => (SCOPE_RANK[x.s] ?? 9) - (SCOPE_RANK[y.s] ?? 9) || Object.keys(y.b).length - Object.keys(x.b).length);
 }
 
+// audio.dbs.org's own list (the recordings it hosts as 48 kHz files, which every browser
+// plays). Recordings found there are played from there; the CDN copy only for the rest.
+let oldHostList = null;
+function oldHostIds() {
+  oldHostList ||= fetchJson(`${DBS}/index.json`).then(l => new Set(l.map(r => r.id))).catch(() => new Set());
+  return oldHostList;
+}
+async function preferOldHost(recs) {
+  const ids = await oldHostIds();
+  await Promise.all(recs.map(async rec => {
+    if (!rec.cdn || !ids.has(rec.id)) return;
+    const txt = await fetch(`${DBS}/${encodeURIComponent(rec.id)}/index.txt`).then(x => x.ok ? x.text() : '').catch(() => '');
+    const b = parseDbsList(txt);
+    if (Object.keys(b).length) { rec.b = b; delete rec.cdn; }
+  }));
+  return recs;
+}
+
 function loadDbs(iso) {
   if (!S.dbsRecs.has(iso)) {
-    const p = S.dbs?.live ? liveDbsRecordings(iso) : fetchJson(`content/audio-dbs/${iso}.json` + V);
+    const p = S.dbs?.live ? liveDbsRecordings(iso) : fetchJson(`content/audio-dbs/${iso}.json` + V).then(preferOldHost);
     S.dbsRecs.set(iso, p);
     p.catch(() => S.dbsRecs.delete(iso));
   }
