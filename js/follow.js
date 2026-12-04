@@ -30,7 +30,7 @@ export class Follower {
 
   // Start listening (call from a user gesture, e.g. the play button).
   listen() {
-    if (!this.can || this.ctx === false) return;
+    if (!this.can || this.off || this.ctx === false) return;
     try {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -54,6 +54,16 @@ export class Follower {
     } catch { this.ctx = false; }        // not supported here: estimate only
   }
   stop() { clearInterval(this.timer); this.timer = 0; }
+
+  // Plain playback only (no copy of the sound is taken): used for DBS's CDN files, which some
+  // browsers fail to play once captureStream() is attached. The highlight then estimates.
+  setPlain(on) {
+    this.off = on;
+    if (!on) return;
+    this.stop();
+    try { this.src?.disconnect(); this.stream?.getTracks().forEach(t => t.stop()); } catch {}
+    this.src = null; this.stream = null;
+  }
 
   sample() {
     const a = this.aud;

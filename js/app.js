@@ -948,6 +948,11 @@ const AUDIO_CACHE = 'audio-v1';
 async function setAudioSrc(url) {
   const aud = $('aud');
   aud.dataset.src = url;
+  // DBS's CDN files are played the plain way, as DBS's own player does (no cross-site
+  // mode, no sound tap for the follower), because some phones fail to play them otherwise.
+  const plain = url.startsWith(DBS_CDN);
+  S.follow?.setPlain(plain);
+  if (plain) aud.removeAttribute('crossorigin'); else aud.crossOrigin = 'anonymous';
   let src = url;
   try {
     const hit = 'caches' in window && await (await caches.open(AUDIO_CACHE)).match(url);
