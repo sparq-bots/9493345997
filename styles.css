@@ -285,3 +285,16 @@ main h1 { font-size: 1rem; line-height: 1.25; }
 main h1.hl { box-shadow: .2em 0 0 #ffd84d, -.2em 0 0 #ffd84d; }
 /* Chapter title highlight a little taller. */
 main h1.hl { padding-block: .12em; }
+
+/* Bottom bar, look B: one joined strip, full width, thin dividers between
+   the previous arrow, book, chapter and next arrow. */
+.dock { gap: 0; max-width: 40rem; margin: 0 auto; border: 1px solid #d6d6d1; background: #fff; }
+.dock button, .dock select { height: 2.75rem; min-height: 2.75rem; border: 0; border-inline-end: 1px solid #e3e3df; border-radius: 0; background-color: #fff; }
+.dock > :last-child { border-inline-end: 0; }
+.dock #prev, .dock #next { flex: 0 0 3.25rem; min-width: 0; }
+.dock #bookSel { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; }
+.dock #chSel { flex: 0 0 4.8rem; min-width: 0; }
+@media (max-width: 560px) {
+  .dock #bookSel { flex: 1 1 auto; width: auto; max-width: none; }
+  .dock #chSel { flex: 0 0 4.8rem; }
+}
