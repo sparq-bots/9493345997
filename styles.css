@@ -298,3 +298,8 @@ main h1.hl { padding-block: .12em; }
   .dock #bookSel { flex: 1 1 auto; width: auto; max-width: none; }
   .dock #chSel { flex: 0 0 4.8rem; }
 }
+/* Bottom bar: a little shorter, with the same thin dark trim as the top bar's buttons
+   (drawn the same way: half-pixel shadows, not borders). */
+.dock { border: 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.45); }
+.dock button, .dock select { height: 2.4rem; min-height: 2.4rem; border: 0; box-shadow: inset -.5px 0 0 rgba(0,0,0,.45); }
+.dock > :last-child { box-shadow: none; }
