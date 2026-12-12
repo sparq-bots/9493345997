@@ -183,6 +183,17 @@ function turnPage(d) {
   main.classList.add(fromRight ? 'turn-r' : 'turn-l');
 }
 
+// Loaded once, the first time someone types in the language search; the list re-renders when it arrives.
+function loadAltNames() {
+  if (S.altNames !== undefined) return;
+  S.altNames = null;
+  fetchJson('content/lang-alt.json' + V).then(m => {
+    S.altNames = Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k, String(v).split('|').map(fold)]));
+    const q = $('langSearch')?.value;
+    if (q && q.trim()) renderLangList(q);
+  }).catch(() => {});
+}
+
 function renderLangList(q) {
   const f = fold(q.trim());
   let list;
@@ -191,11 +202,17 @@ function renderLangList(q) {
     const top = S.langs.filter(l => mine.has(l.bcp.toLowerCase().split('-')[0]));
     list = [...top, ...S.langs.filter(l => !top.includes(l))];
   } else {
+    loadAltNames();
     const score = l => {
       const fields = [l.name, l.english, l.code, l.bcp, ...(l.alt || [])].map(fold);
       if (fields.some(x => x === f)) return 0;
       if (fields.some(x => x.startsWith(f))) return 1;
+      // Other names the language goes by (dialects, older and foreign names).
+      const other = S.altNames?.[l.code];
+      if (other && other.some(x => x === f)) return 1.5;
       if (fields.some(x => x.includes(f))) return 2;
+      if (other && other.some(x => x.startsWith(f))) return 2.5;
+      if (other && f.length >= 3 && other.some(x => x.includes(f))) return 3;
       return 9;
     };
     list = S.langs.map(l => [score(l), l]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
@@ -489,6 +506,7 @@ function showLicence() {
     + (S.tr.copyright ? `<p>${esc(S.tr.copyright)}</p>` : '')
     + `<p><a href="${esc(S.tr.license)}" rel="noreferrer noopener" target="_blank">${esc(S.tr.source || 'eBible.org')} ↗</a></p>`)
     + (a ? `<p class="audio-credit">♪ <strong>${esc(a.rec.t)}</strong>${a.rec.cr ? '<br>' + esc(a.rec.cr) : ''}</p>` : '')
+    + `<p class="muted" style="font-size:.8em">Language names: <a href="https://glottolog.org" rel="noreferrer noopener" target="_blank">Glottolog</a> (CC BY 4.0)</p>`
     + `<p class="share-row">${bookAudioUrls().length ? `<button type="button" class="share-file" data-mode="audio" title="${esc(T('saveAudio'))}">⤓ ${esc(T('share'))}</button>` : ''}`
     + `<button type="button" class="share-btn" aria-label="${esc(T('shareIt'))}" title="${esc(T('shareIt'))}">${SHARE_ICON}</button></p>`;
   $('licPop').hidden = false;
