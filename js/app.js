@@ -595,7 +595,8 @@ function addAudioOnlyLanguages() {
     if (native && native.toLowerCase() === bcp.toLowerCase()) native = null;
     if (native) native = native.charAt(0).toLocaleUpperCase(bcp) + native.slice(1);
     S.catalog.languages[iso] = {
-      code: iso, bcp, name: native || l.n, english: l.n, alt: native ? [l.n] : [], audioOnly: true,
+      // The language's own name (e.g. Ikirundi for Rundi) is searchable too, so "Kirundi" finds it.
+      code: iso, bcp, name: native || l.a || l.n, english: l.n, alt: [l.n, l.a].filter(x => x && x !== (native || l.a || l.n)), audioOnly: true,
       ci: l.ci, arc: !!CONFIG.arc?.[iso],
       translations: [{ id: `a-${iso}`, title: l.n, books: 0, audioOnly: true }],
     };
